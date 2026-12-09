@@ -163,6 +163,16 @@ button{font:inherit}
     <div style="font-weight:700">Calção</div><div class="acts" id="cTrunk" style="justify-content:flex-start;margin:6px 0 14px"></div>
     <div style="font-weight:700">Cabelo</div><div class="acts" id="cHair" style="justify-content:flex-start;margin:6px 0 4px;gap:8px"></div>
     <p class="small">O ringue atrás deste cartaz mostra seu lutador.</p>
+    <details id="xfer" style="margin-top:14px;border-top:2px dashed #2a1a0e55;padding-top:10px">
+      <summary style="font-weight:700;cursor:pointer;min-height:32px">Levar meu progresso para outro lugar</summary>
+      <p class="small" style="margin:6px 0">Copie o código aqui e cole no outro lugar onde você joga (por exemplo, o site do jogo) para continuar de onde parou.</p>
+      <button class="btn" id="xCopy" type="button" style="font-size:16px;min-height:44px">Copiar código do meu progresso</button>
+      <textarea id="xOut" readonly rows="3" aria-label="Código do seu progresso" style="width:100%;margin-top:8px;font:13px monospace;border:2px solid var(--ink);background:var(--cream);color:var(--ink);padding:6px" hidden></textarea>
+      <label for="xIn" style="display:block;font-weight:700;margin-top:12px">Colar código de progresso</label>
+      <textarea id="xIn" rows="3" style="width:100%;margin-top:4px;font:13px monospace;border:2px solid var(--ink);background:var(--cream);color:var(--ink);padding:6px"></textarea>
+      <button class="btn" id="xLoad" type="button" style="font-size:16px;min-height:44px;margin-top:6px">Carregar este progresso</button>
+      <p class="small" id="xMsg" style="margin:6px 0 0"></p>
+    </details>
     <div class="acts"><button class="btn" id="cBack" type="button">Salvar e voltar</button></div>
   </div>
 </section>
@@ -851,6 +861,31 @@ function renderCustom(){
   $('cHair').innerHTML=HAIRS.map((h,i)=>`<button class="btn" data-i="${i}" type="button" style="min-height:44px;padding:6px 12px;font-size:16px;${i===(save.hair|0)?'background:var(--red);color:var(--cream)':''}">${HAIRN[i]}</button>`).join('');
   $('cTrunk').innerHTML=TRUNKS.map((c,i)=>`<button class="sw ${i===save.trunk?'on':''}" data-i="${i}" aria-label="Calção ${i+1}" type="button" style="background:${hex(c)}"></button>`).join('');
 }
+// levar o progresso entre o Claude e o site: código copiável
+function exportCode(){return 'LR1:'+btoa(unescape(encodeURIComponent(JSON.stringify(save))));}
+function importCode(txt){
+  const t=String(txt||'').trim();if(!t.startsWith('LR1:'))throw 0;
+  const o=JSON.parse(decodeURIComponent(escape(atob(t.slice(4)))));if(!o||typeof o!=='object')throw 0;
+  const n={...DEF};
+  const num=(k,min,max)=>{if(typeof o[k]==='number'&&isFinite(o[k]))n[k]=Math.max(min,Math.min(max,Math.floor(o[k])));};
+  num('money',0,1e9);num('str',1,20);num('sta',1,20);num('def',1,20);num('energy',0,6);num('wins',0,1e6);num('losses',0,1e6);num('ow',0,1e6);num('ol',0,1e6);
+  num('skin',0,SKINS.length-1);num('trunk',0,TRUNKS.length-1);num('hair',0,HAIRS.length-1);num('tour',0,2);
+  if(typeof o.name==='string')n.name=o.name.slice(0,16)||DEF.name;
+  if(Array.isArray(o.owned))n.owned=o.owned.filter(id=>GLOVES.some(g=>g.id===id));if(!n.owned.includes('basic'))n.owned.unshift('basic');
+  if(typeof o.glove==='string'&&n.owned.includes(o.glove))n.glove=o.glove;
+  if(Array.isArray(o.prog))n.prog=[0,1,2].map(i=>Math.max(0,Math.min(TOURS[i].opps.length,Math.floor(+o.prog[i]||0))));
+  if(Array.isArray(o.belts))n.belts=o.belts.filter(b=>TOURS.some(t=>t.belt===b));
+  if(Array.isArray(o.gear))n.gear=o.gear.filter(id=>GEAR.some(g=>g.id===id&&!g.use));
+  n.tutDone=!!o.tutDone;
+  return n;
+}
+$('xCopy').addEventListener('click',()=>{const c=exportCode(),out=$('xOut');out.hidden=false;out.value=c;out.select();
+  const ok=()=>{$('xMsg').textContent='Código copiado! Agora cole no outro lugar, em Personagem.';};
+  try{navigator.clipboard.writeText(c).then(ok,()=>{$('xMsg').textContent='Selecione o código acima e copie (Ctrl+C).';});}catch(e){$('xMsg').textContent='Selecione o código acima e copie (Ctrl+C).';}});
+$('xLoad').addEventListener('click',()=>{
+  let n;try{n=importCode($('xIn').value);}catch(e){$('xMsg').textContent='Esse código não parece certo. Copie de novo o código inteiro (começa com LR1:).';return;}
+  save=n;store();setTour(unlocked(save.tour)?save.tour:0);$('xIn').value='';renderCustom();renderHub();
+  $('xMsg').textContent='Progresso carregado: '+save.name+', $'+save.money+', '+save.wins+' vitórias.';sfx('bell');});
 $('cSkin').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;save.skin=+b.dataset.i;store();renderCustom();renderHub();});
 $('cTrunk').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;save.trunk=+b.dataset.i;store();renderCustom();renderHub();});
 $('cHair').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;save.hair=+b.dataset.i;store();renderCustom();renderHub();});
