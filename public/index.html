@@ -307,7 +307,7 @@ const OPP_WORLD=[
   {name:'Aleksander Nowak',style:'outboxer',from:'Polônia',desc:'Gigante de alcance longo e direto devastador.',color:0xb3261e,skin:0xf1c9a5,trim:0xeee6d4,gl:0xeee6d4,hair:'mohawk',hairC:0xd4b26a,build:[1.25,1.08],hp:340,pow:23,gap:.75,tele:.5,blk:.55,combo:.45,feint:.2,purse:7500},
   {name:"Liam O'Connor",style:'brawler',from:'Irlanda',desc:'Nunca desiste. Quanto mais apanha, mais perigoso fica.',color:0x2f8a3e,skin:0xf1c9a5,trim:0xd9781e,gl:0x2f8a3e,hair:'pomp',hairC:0xa8401c,build:[1.05,1],hp:330,pow:22,gap:.6,tele:.46,blk:.58,combo:.65,feint:.3,purse:9000},
   {name:'Marcus "Rei" Holloway',style:'complete',from:'Estados Unidos',desc:'Campeão mundial invicto. O último degrau.',color:0x1f3f7a,skin:0x8d5a3b,trim:0xeee6d4,gl:0xd4a72c,hair:'buzz',build:[1.12,1.1],belt:true,hp:380,pow:25,gap:.55,tele:.42,blk:.65,combo:.7,feint:.35,purse:15000},
-  {name:'Charles "O Criador"',style:'complete',from:'Chefão final secreto',desc:'Baixinho, magro e de óculos. Não se engane: ele criou este ringue e cada rival que você enfrentou.',color:0xb3261e,skin:0xa86b45,trim:0xd4a72c,gl:0xd4a72c,hair:'buzz',hairC:0x1d140c,glasses:true,build:[.84,.9],belt:true,hp:460,pow:28,gap:.5,tele:.38,blk:.7,combo:.78,feint:.4,purse:50000,boss:true}
+  {name:'Charles "O Criador"',style:'complete',from:'Chefão final secreto',desc:'Baixinho, magro e de óculos. Não se engane: ele criou este ringue e cada rival que você enfrentou.',color:0xb3261e,skin:0xc48d66,trim:0xd4a72c,gl:0xd4a72c,hair:'curls',hairC:0x2b1a10,glasses:true,faceW:.9,browThick:true,build:[.84,.9],belt:true,hp:460,pow:28,gap:.5,tele:.38,blk:.7,combo:.78,feint:.4,purse:50000,boss:true}
 ];
 const TOURS=[
   {name:'Circuito do Bairro',tag:'Do ginásio de bairro ao cinturão',belt:'Bairro',opps:OPP_BAIRRO,arena:{bg:0xc8933f,mat:0xe8dcc0,matT:0xffffff,skirt:0xffffff,logo:0xb3261e,spot:1.8}},
@@ -525,6 +525,14 @@ function makeFighter(){
   const stache=new THREE.Mesh(new THREE.BoxGeometry(.22,.055,.06),hairM);stache.position.set(0,-.095,.275);head.add(stache);
   const cap=()=>new THREE.SphereGeometry(.29,22,12,0,Math.PI*2,0,Math.PI*.44);
   const hair={};HAIRS.forEach(k=>{hair[k]=new THREE.Group();head.add(hair[k]);});
+  hair.curls=new THREE.Group();head.add(hair.curls);
+  {const cg=new THREE.SphereGeometry(1,10,8);let seed=7;const rr=()=>{seed=(seed*16807)%2147483647;return seed/2147483647;};
+   sph(0,hairM,V(0,.03,-.03),V(1.02,1,1.04),hair.curls,1.04,new THREE.SphereGeometry(.29,20,12,0,Math.PI*2,0,Math.PI*.5)).rotation.x=-.35;
+   const N=58;for(let i=0;i<N;i++){const u=(i+.5)/N,p=Math.acos(1-u*1.45),a=i*2.399;
+     const x=Math.sin(p)*Math.cos(a),y=Math.cos(p),z=Math.sin(p)*Math.sin(a);
+     if(z>.25&&y<.45)continue;if(Math.abs(x)>.8&&y<.15)continue;
+     const r=.3+rr()*.05,c=new THREE.Mesh(cg,hairM);c.scale.setScalar(.06+rr()*.035);c.position.set(x*r,y*r+.06,z*r-.02);c.castShadow=true;hair.curls.add(c);}
+   [[-.12,.24,.2],[-.02,.27,.21],[.09,.25,.21],[.17,.2,.17],[-.19,.19,.16]].forEach(([x,y,z])=>{const c=ol(new THREE.Mesh(cg,hairM),1.12);c.scale.setScalar(.065+rr()*.02);c.position.set(x,y,z);hair.curls.add(c);});}
   sph(0,hairM,V(0,.01,-.02),null,hair.buzz,1.05,cap()).rotation.x=-.35;
   sph(0,hairM,V(0,.01,-.02),null,hair.pomp,1.05,cap()).rotation.x=-.35;
   sph(.17,hairM,V(0,.25,.12),V(1.3,.75,1.45),hair.pomp,1.08);
@@ -547,9 +555,11 @@ function makeFighter(){
    const cl=new THREE.Mesh(new THREE.TorusGeometry(.17,.055,8,18),jM);cl.rotation.x=Math.PI/2;cl.position.y=2.0;outfit.add(cl);
    const tw=ol(new THREE.Mesh(new THREE.BoxGeometry(.22,.07,.66),TM(0xf7f1e3)),1.06);tw.position.set(.33,2.0,0);tw.rotation.z=-.3;outfit.add(tw);}
   const glasses=new THREE.Group();head.add(glasses);glasses.visible=false;
-  {const fm=TM(0x1d140c),lm=new THREE.MeshBasicMaterial({color:0xcfe6ff,transparent:true,opacity:.28});
-   [-1,1].forEach(k=>{const r=new THREE.Mesh(new THREE.TorusGeometry(.078,.016,8,20),fm);r.position.set(k*.105,.06,.268);glasses.add(r);
-     const l=new THREE.Mesh(new THREE.CircleGeometry(.074,18),lm);l.position.set(k*.105,.06,.266);glasses.add(l);
+  {const fm=TM(0x232845),lm=new THREE.MeshBasicMaterial({color:0xdcecff,transparent:true,opacity:.22});
+   [-1,1].forEach(k=>{const cx=k*.108;
+     [[0,.047,.16,.02],[0,-.043,.16,.02]].forEach(([dx,dy,w,h])=>{const b=new THREE.Mesh(new THREE.BoxGeometry(w,h,.02),fm);b.position.set(cx+dx,.06+dy,.27);glasses.add(b);});
+     [-1,1].forEach(e=>{const b=new THREE.Mesh(new THREE.BoxGeometry(.02,.11,.02),fm);b.position.set(cx+e*.07,.062,.27);glasses.add(b);});
+     const l=new THREE.Mesh(new THREE.PlaneGeometry(.14,.085),lm);l.position.set(cx,.062,.268);glasses.add(l);
      const t=new THREE.Mesh(new THREE.BoxGeometry(.018,.018,.25),fm);t.position.set(k*.21,.07,.14);t.rotation.y=k*.25;glasses.add(t);});
    const br=new THREE.Mesh(new THREE.BoxGeometry(.06,.016,.016),fm);br.position.set(0,.075,.275);glasses.add(br);}
   const capG=new THREE.Group();head.add(capG);capG.visible=false;
@@ -569,10 +579,11 @@ function style(f,o){
   f.gm.forEach(m=>m.color.setHex(o.glove));f.hairM.color.setHex(o.hairC||0x1d140c);
   Object.keys(f.hair).forEach(k=>{f.hair[k].visible=k===(o.hair||'buzz');});
   f.stache.visible=!!o.stache;f.belt.visible=!!o.belt&&!o.coach;const b=o.build||[1,1];f.g.scale.set(b[0],b[1],b[0]);
-  f.glasses.visible=!!o.glasses;f.outfitOn=!!o.coach;f.outfit.visible=f.outfitOn;f.capG.visible=f.outfitOn;f.sleeves.concat(f.pants).forEach(l=>{l.visible=f.outfitOn;});
+  f.glasses.visible=!!o.glasses;f.outfitOn=!!o.coach;f.hw=o.faceW||1;
+  f.brows.forEach(b=>b.scale.set(o.browThick?1.15:1,o.browThick?1.7:1,1));f.stache.scale.set(o.stacheThin?.75:1,o.stacheThin?.45:1,1);f.outfit.visible=f.outfitOn;f.capG.visible=f.outfitOn;f.sleeves.concat(f.pants).forEach(l=>{l.visible=f.outfitOn;});
 }
 const meStyle=()=>({skin:SKINS[save.skin],trunk:TRUNKS[save.trunk],glove:glove().color,hair:HAIRS[save.hair|0],belt:save.belts.length>0});
-const oppStyle=o=>({skin:o.skin,trunk:o.color,trim:o.trim,glove:o.gl,hair:o.hair,hairC:o.hairC,stache:o.stache,build:o.build,belt:o.belt,coach:o.coach,glasses:o.glasses});
+const oppStyle=o=>({skin:o.skin,trunk:o.color,trim:o.trim,glove:o.gl,hair:o.hair,hairC:o.hairC,stache:o.stache,build:o.build,belt:o.belt,coach:o.coach,glasses:o.glasses,faceW:o.faceW,browThick:o.browThick,stacheThin:o.stacheThin});
 const me=makeFighter(),op=makeFighter();addWear(me);addWear(op);
 const GUARD=[new THREE.Vector3(.24,1.95,.42),new THREE.Vector3(-.24,1.9,.34)];
 const WIND=[new THREE.Vector3(.36,1.9,.05),new THREE.Vector3(-.4,1.85,-.05)];
@@ -609,7 +620,7 @@ function pose(f,t,w,blk){
   }
   // cabeça: estala para trás, chicoteia de lado e se deforma no impacto
   f.head.position.z=-f.recoil*.2;f.head.rotation.set(-f.recoil*.55,f.snap*.75,f.snap*.35);
-  const sq=f.sq;f.head.scale.set(1.22*(1+sq*.35),1.22*(1-sq*.3),1.22*(1+sq*.2));
+  const sq=f.sq,hw=f.hw||1;f.head.scale.set(1.22*hw*(1+sq*.35),1.22*(1-sq*.3),1.22*hw*(1+sq*.2));
   // pernas: saltitando na ponta dos pés, pé da frente avança no soco forte
   for(let i=0;i<2;i++){
     const sx=i===0?.2:-.2;hip.copy(HIPL[i]).applyMatrix4(f.body.matrix);
